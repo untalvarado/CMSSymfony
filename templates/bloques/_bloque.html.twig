@@ -1,0 +1,291 @@
+{% set fondo_clases = {
+    'claro': 'bg-brand-canvas text-brand-ink',
+    'blanco': 'bg-white text-brand-ink',
+    'suave': 'bg-brand-surface text-brand-ink',
+    'oscuro': 'bg-brand-primary-dark text-slate-100',
+    'patron_sutil': 'bg-patron-sutil text-brand-ink'
+}[bloque.estiloFondo]|default('bg-brand-canvas text-brand-ink') %}
+{% set es_oscuro = bloque.estiloFondo == 'oscuro' %}
+{% set img_path = bloque.imagenPublicPath %}
+{% set items = bloque.itemsEstructurados %}
+
+{% if bloque.tipo == 'hero' %}
+    <section class="relative overflow-hidden border-b border-brand-ink/10 {{ fondo_clases }}">
+        <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:py-20 lg:px-8">
+            <div class="{{ img_path ? 'lg:col-span-7' : 'lg:col-span-10' }}">
+                {% if bloque.etiqueta %}
+                    <span class="inline-flex items-center gap-2 rounded-full {{ es_oscuro ? 'bg-white/10 text-sky-300' : 'bg-brand-accent-light text-brand-primary' }} px-4 py-1.5 text-xs font-bold uppercase tracking-wider">
+                        <span class="h-2 w-2 rounded-full bg-brand-accent"></span>
+                        {{ bloque.etiqueta }}
+                    </span>
+                {% endif %}
+
+                <h1 class="mt-6 text-4xl font-extrabold leading-tight sm:text-5xl lg:text-6xl">
+                    {{ bloque.titulo }}
+                </h1>
+
+                {% if bloque.subtitulo %}
+                    <p class="mt-6 max-w-2xl text-lg leading-relaxed {{ es_oscuro ? 'text-slate-300' : 'text-brand-muted' }}">
+                        {{ bloque.subtitulo }}
+                    </p>
+                {% endif %}
+
+                {% if bloque.contenido %}
+                    <div class="mt-4 max-w-2xl space-y-3 text-base leading-relaxed {{ es_oscuro ? 'text-slate-300' : 'text-brand-muted' }}">
+                        {{ bloque.contenido|raw }}
+                    </div>
+                {% endif %}
+
+                {% if bloque.botonPrincipalTexto or bloque.botonSecundarioTexto %}
+                    <div class="mt-8 flex flex-wrap items-center gap-4">
+                        {% if bloque.botonPrincipalTexto and bloque.botonPrincipalUrl %}
+                            <a href="{{ bloque.botonPrincipalUrl }}" class="inline-flex items-center gap-2 rounded-full bg-brand-accent px-6 py-3.5 text-sm font-bold text-white shadow-md hover:bg-brand-primary transition-colors">
+                                {{ bloque.botonPrincipalTexto }}
+                                <span aria-hidden="true">&rarr;</span>
+                            </a>
+                        {% endif %}
+                        {% if bloque.botonSecundarioTexto and bloque.botonSecundarioUrl %}
+                            <a href="{{ bloque.botonSecundarioUrl }}" class="inline-flex items-center gap-2 rounded-full border-2 {{ es_oscuro ? 'border-white/25 text-white hover:bg-white/10' : 'border-brand-ink/15 bg-white text-brand-ink hover:border-brand-accent hover:text-brand-accent' }} px-6 py-3.5 text-sm font-bold transition-colors">
+                                {{ bloque.botonSecundarioTexto }}
+                            </a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                {% if items|length > 0 %}
+                    <dl class="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3">
+                        {% for item in items %}
+                            <div class="rounded-2xl border {{ es_oscuro ? 'border-white/15 bg-white/10' : 'border-brand-ink/10 bg-white' }} p-4 shadow-xs">
+                                <dt class="text-xs font-semibold uppercase tracking-wide {{ es_oscuro ? 'text-slate-300' : 'text-brand-muted' }}">{{ item.titulo }}</dt>
+                                <dd class="mt-1 text-lg font-extrabold sm:text-xl {{ es_oscuro ? 'text-sky-300' : 'text-brand-primary' }}">{{ item.texto }}</dd>
+                            </div>
+                        {% endfor %}
+                    </dl>
+                {% endif %}
+            </div>
+
+            {% if img_path %}
+                <div class="lg:col-span-5">
+                    <div class="relative mx-auto max-w-md overflow-hidden rounded-3xl border border-brand-ink/10 bg-white p-4 shadow-xl text-brand-ink">
+                        <img
+                            src="{{ asset(img_path) }}"
+                            alt="{{ bloque.titulo }}"
+                            class="w-full rounded-2xl object-cover"
+                            fetchpriority="high"
+                        >
+                        {% if bloque.imagenNotaTitulo or bloque.imagenNotaTexto %}
+                            <div class="mt-4 rounded-2xl bg-brand-surface p-4 text-center">
+                                {% if bloque.imagenNotaTitulo %}
+                                    <p class="text-xs font-bold uppercase tracking-wider text-brand-primary">{{ bloque.imagenNotaTitulo }}</p>
+                                {% endif %}
+                                {% if bloque.imagenNotaTexto %}
+                                    <p class="mt-1 text-sm text-brand-muted">{{ bloque.imagenNotaTexto }}</p>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+{% elseif bloque.tipo == 'pilares' %}
+    <section class="{{ fondo_clases }}">
+        <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+            <div class="max-w-2xl">
+                {% if bloque.etiqueta %}
+                    <p class="text-xs font-bold uppercase tracking-widest {{ es_oscuro ? 'text-sky-300' : 'text-brand-accent' }}">{{ bloque.etiqueta }}</p>
+                {% endif %}
+                <h2 class="mt-2 text-3xl font-extrabold sm:text-4xl">{{ bloque.titulo }}</h2>
+                {% if bloque.subtitulo %}
+                    <p class="mt-3 text-base leading-relaxed {{ es_oscuro ? 'text-slate-300' : 'text-brand-muted' }}">{{ bloque.subtitulo }}</p>
+                {% endif %}
+            </div>
+
+            {% if items|length > 0 %}
+                <div class="mt-10 grid gap-6 md:grid-cols-3">
+                    {% for item in items %}
+                        <article class="flex flex-col justify-between rounded-3xl border {{ es_oscuro ? 'border-white/15 bg-white/10' : 'border-brand-ink/10 bg-white' }} p-7 shadow-xs hover:shadow-md transition-shadow">
+                            <div>
+                                <span class="inline-flex h-11 w-11 items-center justify-center rounded-2xl {{ es_oscuro ? 'bg-brand-accent/25 text-sky-300' : 'bg-brand-accent-light text-brand-accent' }} font-bold text-base">
+                                    {{ '%02d'|format(loop.index) }}
+                                </span>
+                                <h3 class="mt-5 text-xl font-bold">{{ item.titulo }}</h3>
+                                <p class="mt-3 text-sm leading-relaxed {{ es_oscuro ? 'text-slate-300' : 'text-brand-muted' }}">
+                                    {{ item.texto }}
+                                </p>
+                            </div>
+                            {% if item.url %}
+                                <a href="{{ item.url }}" class="mt-6 inline-flex items-center gap-2 text-sm font-bold {{ es_oscuro ? 'text-sky-300' : 'text-brand-accent' }} hover:underline">
+                                    {{ item.enlaceTexto|default('Ver más') }} <span aria-hidden="true">&rarr;</span>
+                                </a>
+                            {% endif %}
+                        </article>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+{% elseif bloque.tipo == 'cta_banner' %}
+    <section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div class="rounded-3xl {{ es_oscuro ? 'bg-brand-primary-dark text-slate-100' : 'border border-brand-ink/10 bg-brand-surface text-brand-ink' }} p-8 sm:p-12 lg:grid lg:grid-cols-12 lg:items-center lg:gap-10">
+            <div class="lg:col-span-7">
+                {% if bloque.etiqueta %}
+                    <p class="text-xs font-bold uppercase tracking-widest {{ es_oscuro ? 'text-sky-300' : 'text-brand-accent' }}">{{ bloque.etiqueta }}</p>
+                {% endif %}
+                <h2 class="mt-2 text-3xl font-extrabold sm:text-4xl">{{ bloque.titulo }}</h2>
+                {% if bloque.subtitulo %}
+                    <p class="mt-4 text-sm leading-relaxed sm:text-base {{ es_oscuro ? 'text-slate-300' : 'text-brand-muted' }}">{{ bloque.subtitulo }}</p>
+                {% endif %}
+            </div>
+            {% if bloque.botonPrincipalTexto or bloque.botonSecundarioTexto %}
+                <div class="mt-8 flex flex-col gap-3 sm:flex-row lg:col-span-5 lg:mt-0 lg:justify-end">
+                    {% if bloque.botonPrincipalTexto and bloque.botonPrincipalUrl %}
+                        <a href="{{ bloque.botonPrincipalUrl }}" class="rounded-full bg-brand-accent px-6 py-3.5 text-center text-sm font-bold text-white hover:bg-brand-primary transition-colors">
+                            {{ bloque.botonPrincipalTexto }}
+                        </a>
+                    {% endif %}
+                    {% if bloque.botonSecundarioTexto and bloque.botonSecundarioUrl %}
+                        <a href="{{ bloque.botonSecundarioUrl }}" class="rounded-full border {{ es_oscuro ? 'border-white/30 text-white hover:bg-white/10' : 'border-brand-ink/20 text-brand-ink hover:bg-white' }} px-6 py-3.5 text-center text-sm font-bold transition-colors">
+                            {{ bloque.botonSecundarioTexto }}
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+{% elseif bloque.tipo == 'texto_imagen' %}
+    <section class="{{ fondo_clases }}">
+        <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8">
+            <div class="{{ img_path ? 'lg:col-span-7' : 'lg:col-span-12' }}">
+                {% if bloque.etiqueta %}
+                    <p class="text-xs font-bold uppercase tracking-widest {{ es_oscuro ? 'text-sky-300' : 'text-brand-accent' }}">{{ bloque.etiqueta }}</p>
+                {% endif %}
+                <h2 class="mt-2 text-3xl font-extrabold sm:text-4xl">{{ bloque.titulo }}</h2>
+                {% if bloque.subtitulo %}
+                    <p class="mt-4 text-base leading-relaxed {{ es_oscuro ? 'text-slate-300' : 'text-brand-muted' }}">{{ bloque.subtitulo }}</p>
+                {% endif %}
+                {% if bloque.contenido %}
+                    <div class="mt-4 space-y-3 text-base leading-relaxed {{ es_oscuro ? 'text-slate-300' : 'text-brand-muted' }}">
+                        {{ bloque.contenido|raw }}
+                    </div>
+                {% endif %}
+                {% if bloque.botonPrincipalTexto and bloque.botonPrincipalUrl %}
+                    <div class="mt-7 flex flex-wrap gap-3">
+                        <a href="{{ bloque.botonPrincipalUrl }}" class="rounded-full bg-brand-accent px-6 py-3 text-sm font-bold text-white hover:bg-brand-primary transition-colors">
+                            {{ bloque.botonPrincipalTexto }}
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+
+            {% if img_path %}
+                <div class="lg:col-span-5">
+                    <div class="overflow-hidden rounded-3xl border border-brand-ink/10 bg-white shadow-md">
+                        <img src="{{ asset(img_path) }}" alt="{{ bloque.titulo }}" class="w-full h-auto object-cover" loading="lazy">
+                        {% if bloque.imagenNotaTitulo or bloque.imagenNotaTexto %}
+                            <div class="p-4 text-brand-ink">
+                                {% if bloque.imagenNotaTitulo %}
+                                    <p class="text-xs font-bold uppercase tracking-wider text-brand-primary">{{ bloque.imagenNotaTitulo }}</p>
+                                {% endif %}
+                                {% if bloque.imagenNotaTexto %}
+                                    <p class="mt-1 text-sm text-brand-muted">{{ bloque.imagenNotaTexto }}</p>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+{% elseif bloque.tipo == 'faq' %}
+    <section class="{{ fondo_clases }}">
+        <div class="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8">
+            <div class="max-w-2xl">
+                {% if bloque.etiqueta %}
+                    <p class="text-xs font-bold uppercase tracking-widest {{ es_oscuro ? 'text-sky-300' : 'text-brand-accent' }}">{{ bloque.etiqueta }}</p>
+                {% endif %}
+                <h2 class="mt-2 text-3xl font-extrabold sm:text-4xl">{{ bloque.titulo }}</h2>
+                {% if bloque.subtitulo %}
+                    <p class="mt-3 text-base leading-relaxed {{ es_oscuro ? 'text-slate-300' : 'text-brand-muted' }}">{{ bloque.subtitulo }}</p>
+                {% endif %}
+            </div>
+
+            {% if items|length > 0 %}
+                {% set faq_entities = [] %}
+                <div class="mt-8 space-y-3">
+                    {% for item in items %}
+                        {% set faq_entities = faq_entities|merge([{
+                            '@type': 'Question',
+                            'name': item.titulo,
+                            'acceptedAnswer': {
+                                '@type': 'Answer',
+                                'text': item.texto
+                            }
+                        }]) %}
+                        <details class="group rounded-2xl border {{ es_oscuro ? 'border-white/15 bg-white/10' : 'border-brand-ink/10 bg-white' }} p-5 shadow-xs">
+                            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-bold">
+                                <span>{{ item.titulo }}</span>
+                                <span aria-hidden="true" class="shrink-0 text-brand-accent transition-transform group-open:rotate-45 text-xl">+</span>
+                            </summary>
+                            <p class="mt-3 text-sm leading-relaxed {{ es_oscuro ? 'text-slate-300' : 'text-brand-muted' }}">
+                                {{ item.texto }}
+                            </p>
+                        </details>
+                    {% endfor %}
+                </div>
+
+                <script type="application/ld+json">
+                    {{ {
+                        '@context': 'https://schema.org',
+                        '@type': 'FAQPage',
+                        'mainEntity': faq_entities
+                    }|json_encode(constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_UNESCAPED_UNICODE'))|raw }}
+                </script>
+            {% endif %}
+        </div>
+    </section>
+
+{% else %}
+    <section class="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:py-16">
+        <div class="rounded-3xl border border-brand-ink/10 {{ es_oscuro ? 'bg-brand-primary-dark text-slate-100' : 'bg-white text-brand-ink' }} p-8 shadow-sm sm:p-12">
+            {% if bloque.etiqueta %}
+                <span class="inline-flex items-center gap-2 rounded-full {{ es_oscuro ? 'bg-white/10 text-sky-300' : 'bg-brand-accent-light text-brand-primary' }} px-4 py-1.5 text-xs font-bold uppercase tracking-wider">
+                    {{ bloque.etiqueta }}
+                </span>
+            {% endif %}
+
+            <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">{{ bloque.titulo }}</h2>
+
+            {% if bloque.subtitulo %}
+                <p class="mt-4 text-base leading-relaxed {{ es_oscuro ? 'text-slate-300' : 'text-brand-muted' }}">
+                    {{ bloque.subtitulo }}
+                </p>
+            {% endif %}
+
+            {% if bloque.contenido %}
+                <div class="mt-4 space-y-3 text-base leading-relaxed {{ es_oscuro ? 'text-slate-300' : 'text-brand-muted' }}">
+                    {{ bloque.contenido|raw }}
+                </div>
+            {% endif %}
+
+            {% if bloque.botonPrincipalTexto or bloque.botonSecundarioTexto %}
+                <div class="mt-8 flex flex-wrap gap-3">
+                    {% if bloque.botonPrincipalTexto and bloque.botonPrincipalUrl %}
+                        <a href="{{ bloque.botonPrincipalUrl }}" class="rounded-full bg-brand-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-primary transition-colors">
+                            {{ bloque.botonPrincipalTexto }}
+                        </a>
+                    {% endif %}
+                    {% if bloque.botonSecundarioTexto and bloque.botonSecundarioUrl %}
+                        <a href="{{ bloque.botonSecundarioUrl }}" class="rounded-full border border-brand-ink/20 px-5 py-2.5 text-sm font-semibold text-brand-ink hover:bg-brand-surface transition-colors">
+                            {{ bloque.botonSecundarioTexto }}
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </section>
+{% endif %}

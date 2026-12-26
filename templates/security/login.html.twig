@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Ingresar al Panel{% endblock %}
+
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block body %}
+    {% set sitio = sitio_config() %}
+    <section class="mx-auto flex max-w-md flex-col justify-center px-4 py-14 sm:px-6 lg:py-20">
+        <div class="rounded-3xl border border-brand-ink/10 bg-white p-8 shadow-md">
+            <div class="text-center">
+                <img src="{{ asset(sitio.logoHeaderPublicPath) }}" alt="{{ sitio.nombreSitio }}" class="mx-auto h-12 w-auto">
+                <h1 class="mt-5 text-2xl font-bold text-brand-ink">Acceso Administración</h1>
+                <p class="mt-1 text-sm text-brand-muted">Gestiona contenidos, blog, galería y configuración del sitio.</p>
+            </div>
+
+            {% if error %}
+                <div role="alert" class="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                    {{ error.messageKey|trans(error.messageData, 'security') }}
+                </div>
+            {% endif %}
+
+            <form method="post" action="{{ path('app_login') }}" class="mt-6 space-y-5">
+                <div>
+                    <label for="username" class="block text-sm font-semibold text-brand-ink">Correo electrónico</label>
+                    <input type="email" id="username" name="_username" value="{{ last_username }}" required autofocus autocomplete="email" placeholder="admin@tudominio.com" class="mt-1.5 block w-full rounded-xl border border-brand-ink/15 bg-brand-canvas px-4 py-2.5 text-sm text-brand-ink focus:border-brand-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-accent/20">
+                </div>
+                <div>
+                    <label for="password" class="block text-sm font-semibold text-brand-ink">Contraseña</label>
+                    <input type="password" id="password" name="_password" required autocomplete="current-password" class="mt-1.5 block w-full rounded-xl border border-brand-ink/15 bg-brand-canvas px-4 py-2.5 text-sm text-brand-ink focus:border-brand-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-accent/20">
+                </div>
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+                <button type="submit" class="w-full rounded-full bg-brand-accent px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-brand-primary transition-colors">
+                    Iniciar sesión
+                </button>
+            </form>
+        </div>
+    </section>
+{% endblock %}
