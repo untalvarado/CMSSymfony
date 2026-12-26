@@ -79,7 +79,11 @@ class ArticuloBlogCrudController extends AbstractCrudController
         yield BooleanField::new('publicado', 'Publicado');
 
         yield FormField::addFieldset('Imagen de Portada');
-        yield ImageField::new('imagenPortada', 'Imagen de portada')
+        yield AssociationField::new('medioPortada', 'Elegir de Biblioteca de Medios')
+            ->setRequired(false)
+            ->setHelp('Reutiliza una imagen ya subida en Biblioteca de Medios.')
+            ->hideOnIndex();
+        yield ImageField::new('imagenPortada', 'O subir imagen de portada directa')
             ->setBasePath('uploads/blog')
             ->setUploadDir('public/uploads/blog')
             ->setUploadedFileNamePattern('blog-[slug]-[timestamp].[extension]')

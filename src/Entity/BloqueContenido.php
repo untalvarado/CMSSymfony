@@ -83,6 +83,10 @@ class BloqueContenido
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $imagen = null;
 
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?ArchivoMedio $medio = null;
+
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $imagenPorDefecto = null;
 
@@ -267,10 +271,26 @@ class BloqueContenido
         return $this;
     }
 
+    public function getMedio(): ?ArchivoMedio
+    {
+        return $this->medio;
+    }
+
+    public function setMedio(?ArchivoMedio $medio): static
+    {
+        $this->medio = $medio;
+
+        return $this;
+    }
+
     public function getImagenPublicPath(): ?string
     {
         if ($this->imagen) {
             return 'uploads/bloques/' . ltrim($this->imagen, '/');
+        }
+
+        if ($this->medio?->getArchivoPublicPath()) {
+            return $this->medio->getArchivoPublicPath();
         }
 
         return $this->imagenPorDefecto;

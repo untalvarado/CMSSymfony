@@ -85,7 +85,11 @@ class BloqueContenidoCrudController extends AbstractCrudController
             ->hideOnIndex();
 
         yield FormField::addFieldset('Imagen del Bloque');
-        yield ImageField::new('imagen', 'Imagen subida')
+        yield AssociationField::new('medio', 'Elegir de Biblioteca de Medios')
+            ->setRequired(false)
+            ->setHelp('Reutiliza un archivo ya subido en Biblioteca de Medios (sin duplicar archivos).')
+            ->hideOnIndex();
+        yield ImageField::new('imagen', 'O subir imagen directa')
             ->setBasePath('uploads/bloques')
             ->setUploadDir('public/uploads/bloques')
             ->setUploadedFileNamePattern('bloque-[slug]-[timestamp].[extension]')

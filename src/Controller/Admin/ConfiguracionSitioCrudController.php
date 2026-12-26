@@ -129,6 +129,7 @@ class ConfiguracionSitioCrudController extends AbstractCrudController
         yield BooleanField::new('moduloPaginasActivo', 'Módulo Páginas y Bloques')->hideOnIndex();
         yield BooleanField::new('moduloContenidosActivo', 'Módulo Tipos de Contenido')->hideOnIndex();
         yield BooleanField::new('moduloTaxonomiasActivo', 'Módulo Taxonomías')->hideOnIndex();
+        yield BooleanField::new('moduloMediosActivo', 'Módulo Biblioteca de Medios')->hideOnIndex();
 
         yield FormField::addFieldset('Apariencia y Colores de Marca')
             ->setHelp('Sobrescribe los colores del tema automáticamente mediante variables CSS sin recompilar estilos.');

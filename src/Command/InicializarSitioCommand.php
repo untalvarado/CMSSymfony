@@ -54,7 +54,7 @@ class InicializarSitioCommand extends Command
         $io = new SymfonyStyle($input, $output);
 
         $fs = new Filesystem();
-        foreach (['identidad', 'blog', 'bloques', 'galeria', 'contenidos'] as $sub) {
+        foreach (['identidad', 'blog', 'bloques', 'galeria', 'contenidos', 'medios'] as $sub) {
             $fs->mkdir($this->projectDir . '/public/uploads/' . $sub);
         }
 

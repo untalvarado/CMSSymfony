@@ -38,6 +38,10 @@ class ArticuloBlog
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $imagenPortada = null;
 
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?ArchivoMedio $medioPortada = null;
+
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $imagenPorDefecto = null;
 
@@ -165,10 +169,26 @@ class ArticuloBlog
         return $this;
     }
 
+    public function getMedioPortada(): ?ArchivoMedio
+    {
+        return $this->medioPortada;
+    }
+
+    public function setMedioPortada(?ArchivoMedio $medioPortada): static
+    {
+        $this->medioPortada = $medioPortada;
+
+        return $this;
+    }
+
     public function getImagenPublicPath(): ?string
     {
         if ($this->imagenPortada) {
             return 'uploads/blog/' . ltrim($this->imagenPortada, '/');
+        }
+
+        if ($this->medioPortada?->getArchivoPublicPath()) {
+            return $this->medioPortada->getArchivoPublicPath();
         }
 
         return $this->imagenPorDefecto;

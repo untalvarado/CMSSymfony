@@ -93,6 +93,9 @@ class ConfiguracionSitio
     #[ORM\Column(options: ['default' => true])]
     private bool $moduloTaxonomiasActivo = true;
 
+    #[ORM\Column(options: ['default' => true])]
+    private bool $moduloMediosActivo = true;
+
     #[ORM\Column(length: 20, options: ['default' => '#1E3A5F'])]
     private string $colorPrimario = '#1E3A5F';
 
@@ -188,6 +191,8 @@ class ConfiguracionSitio
     public function setModuloContenidosActivo(bool $v): static { $this->moduloContenidosActivo = $v; return $this; }
     public function isModuloTaxonomiasActivo(): bool { return $this->moduloTaxonomiasActivo; }
     public function setModuloTaxonomiasActivo(bool $v): static { $this->moduloTaxonomiasActivo = $v; return $this; }
+    public function isModuloMediosActivo(): bool { return $this->moduloMediosActivo; }
+    public function setModuloMediosActivo(bool $v): static { $this->moduloMediosActivo = $v; return $this; }
     public function getColorPrimario(): string { return $this->colorPrimario; }
     public function setColorPrimario(string $v): static { $this->colorPrimario = trim($v) ?: '#1E3A5F'; return $this; }
     public function getColorPrimarioOscuro(): string { return $this->colorPrimarioOscuro; }

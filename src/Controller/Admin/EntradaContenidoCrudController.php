@@ -142,7 +142,11 @@ class EntradaContenidoCrudController extends AbstractCrudController
         yield BooleanField::new('publicado', 'Publicado');
 
         yield FormField::addFieldset('Portada y Contenido');
-        yield ImageField::new('imagenPortada', 'Imagen de portada')
+        yield AssociationField::new('medioPortada', 'Elegir de Biblioteca de Medios')
+            ->setRequired(false)
+            ->setHelp('Reutiliza una imagen ya cargada en Biblioteca de Medios.')
+            ->hideOnIndex();
+        yield ImageField::new('imagenPortada', 'O subir imagen de portada directa')
             ->setBasePath('uploads/contenidos')
             ->setUploadDir('public/uploads/contenidos')
             ->setUploadedFileNamePattern('contenido-[slug]-[timestamp].[extension]')

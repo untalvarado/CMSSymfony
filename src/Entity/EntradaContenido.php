@@ -43,6 +43,10 @@ class EntradaContenido
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $imagenPortada = null;
 
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?ArchivoMedio $medioPortada = null;
+
     #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $fechaReferencia = null;
 
@@ -108,9 +112,16 @@ class EntradaContenido
     public function getImagenPortada(): ?string { return $this->imagenPortada; }
     public function setImagenPortada(?string $v): static { $this->imagenPortada = $v; return $this; }
 
+    public function getMedioPortada(): ?ArchivoMedio { return $this->medioPortada; }
+    public function setMedioPortada(?ArchivoMedio $v): static { $this->medioPortada = $v; return $this; }
+
     public function getImagenPublicPath(): ?string
     {
-        return $this->imagenPortada ? 'uploads/contenidos/' . ltrim($this->imagenPortada, '/') : null;
+        if ($this->imagenPortada) {
+            return 'uploads/contenidos/' . ltrim($this->imagenPortada, '/');
+        }
+
+        return $this->medioPortada?->getArchivoPublicPath();
     }
 
     public function getFechaReferencia(): ?\DateTimeImmutable { return $this->fechaReferencia; }
