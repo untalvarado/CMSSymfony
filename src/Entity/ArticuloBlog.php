@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\ArticuloBlogRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
@@ -70,12 +72,20 @@ class ArticuloBlog
     #[ORM\Column]
     private \DateTimeImmutable $actualizadoEn;
 
+    /**
+     * @var Collection<int, TerminoTaxonomia>
+     */
+    #[ORM\ManyToMany(targetEntity: TerminoTaxonomia::class)]
+    #[ORM\JoinTable(name: 'articulos_blog_terminos')]
+    private Collection $terminos;
+
     public function __construct()
     {
         $now = new \DateTimeImmutable();
         $this->publicadoEn = $now;
         $this->creadoEn = $now;
         $this->actualizadoEn = $now;
+        $this->terminos = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -308,6 +318,30 @@ class ArticuloBlog
         $lineas = preg_split('/\r\n|\r|\n/', $this->resumenClave) ?: [];
 
         return array_values(array_filter(array_map('trim', $lineas), static fn (string $l): bool => $l !== ''));
+    }
+
+    /**
+     * @return Collection<int, TerminoTaxonomia>
+     */
+    public function getTerminos(): Collection
+    {
+        return $this->terminos;
+    }
+
+    public function addTermino(TerminoTaxonomia $termino): static
+    {
+        if (!$this->terminos->contains($termino)) {
+            $this->terminos->add($termino);
+        }
+
+        return $this;
+    }
+
+    public function removeTermino(TerminoTaxonomia $termino): static
+    {
+        $this->terminos->removeElement($termino);
+
+        return $this;
     }
 
     public function __toString(): string

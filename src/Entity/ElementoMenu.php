@@ -48,6 +48,10 @@ class ElementoMenu
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?Pagina $paginaPersonalizada = null;
 
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?TipoContenido $tipoContenido = null;
+
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $urlExterna = null;
 
@@ -109,6 +113,18 @@ class ElementoMenu
     public function setPaginaPersonalizada(?Pagina $paginaPersonalizada): static
     {
         $this->paginaPersonalizada = $paginaPersonalizada;
+
+        return $this;
+    }
+
+    public function getTipoContenido(): ?TipoContenido
+    {
+        return $this->tipoContenido;
+    }
+
+    public function setTipoContenido(?TipoContenido $tipoContenido): static
+    {
+        $this->tipoContenido = $tipoContenido;
 
         return $this;
     }

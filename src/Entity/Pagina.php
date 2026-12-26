@@ -18,6 +18,7 @@ class Pagina
         'admin',
         'blog',
         'galeria',
+        'taxonomia',
         'nosotros',
         'contacto',
         'ingresar',

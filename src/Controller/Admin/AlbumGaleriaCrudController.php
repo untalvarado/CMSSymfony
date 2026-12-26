@@ -63,6 +63,10 @@ class AlbumGaleriaCrudController extends AbstractCrudController
             ->hideOnIndex();
         yield DateField::new('fechaEvento', 'Fecha del evento')
             ->setRequired(false);
+        yield AssociationField::new('terminos', 'Taxonomías / Clasificación')
+            ->setFormTypeOption('by_reference', false)
+            ->setRequired(false)
+            ->hideOnIndex();
         yield IntegerField::new('cantidadFotosPublicadas', 'Fotos')
             ->onlyOnIndex();
         yield ImageField::new('imagenPortada', 'Portada del álbum (opcional)')

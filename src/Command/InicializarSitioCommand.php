@@ -8,18 +8,24 @@ use App\Entity\BloqueContenido;
 use App\Entity\CategoriaBlog;
 use App\Entity\ConfiguracionSitio;
 use App\Entity\ElementoMenu;
+use App\Entity\Taxonomia;
+use App\Entity\TerminoTaxonomia;
 use App\Repository\AlbumGaleriaRepository;
 use App\Repository\ArticuloBlogRepository;
 use App\Repository\BloqueContenidoRepository;
 use App\Repository\CategoriaBlogRepository;
 use App\Repository\ConfiguracionSitioRepository;
 use App\Repository\ElementoMenuRepository;
+use App\Repository\TaxonomiaRepository;
+use App\Repository\TerminoTaxonomiaRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Filesystem\Filesystem;
 
 #[AsCommand(
     name: 'app:inicializar-sitio',
@@ -35,6 +41,10 @@ class InicializarSitioCommand extends Command
         private readonly CategoriaBlogRepository $categoriaRepository,
         private readonly ArticuloBlogRepository $articuloRepository,
         private readonly AlbumGaleriaRepository $albumRepository,
+        private readonly TaxonomiaRepository $taxonomiaRepository,
+        private readonly TerminoTaxonomiaRepository $terminoRepository,
+        #[Autowire('%kernel.project_dir%')]
+        private readonly string $projectDir,
     ) {
         parent::__construct();
     }
@@ -42,6 +52,11 @@ class InicializarSitioCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
+
+        $fs = new Filesystem();
+        foreach (['identidad', 'blog', 'bloques', 'galeria', 'contenidos'] as $sub) {
+            $fs->mkdir($this->projectDir . '/public/uploads/' . $sub);
+        }
 
         if ($this->configRepository->count([]) === 0) {
             $this->entityManager->persist(new ConfiguracionSitio());
@@ -246,8 +261,56 @@ class InicializarSitioCommand extends Command
             );
         }
 
+        // Taxonomías base transversales (Temas y Etiquetas)
+        $taxTemas = $this->taxonomiaRepository->findOneBy(['slug' => 'temas']);
+        if ($taxTemas === null) {
+            $taxTemas = (new Taxonomia())
+                ->setNombre('Temas')
+                ->setSlug('temas')
+                ->setDescripcion('Clasificación temática transversal para blog, galerías y tipos de contenido.')
+                ->setJerarquica(true)
+                ->setOrden(10)
+                ->setActiva(true);
+            $this->entityManager->persist($taxTemas);
+            $this->entityManager->flush();
+
+            foreach ([['General', 'general', 10], ['Destacados', 'destacados', 20]] as [$nom, $sl, $ord]) {
+                $this->entityManager->persist(
+                    (new TerminoTaxonomia())
+                        ->setTaxonomia($taxTemas)
+                        ->setNombre($nom)
+                        ->setSlug($sl)
+                        ->setOrden($ord)
+                        ->setActivo(true)
+                );
+            }
+            $io->text('✓ Taxonomía base "Temas" creada.');
+        }
+
+        if ($this->taxonomiaRepository->findOneBy(['slug' => 'etiquetas']) === null) {
+            $taxEtiquetas = (new Taxonomia())
+                ->setNombre('Etiquetas')
+                ->setSlug('etiquetas')
+                ->setDescripcion('Etiquetas libres para conectar contenidos relacionados en todo el sitio.')
+                ->setJerarquica(false)
+                ->setOrden(20)
+                ->setActiva(true);
+            $this->entityManager->persist($taxEtiquetas);
+            $this->entityManager->flush();
+
+            $this->entityManager->persist(
+                (new TerminoTaxonomia())
+                    ->setTaxonomia($taxEtiquetas)
+                    ->setNombre('Novedades')
+                    ->setSlug('novedades')
+                    ->setOrden(10)
+                    ->setActivo(true)
+            );
+            $io->text('✓ Taxonomía base "Etiquetas" creada.');
+        }
+
         $this->entityManager->flush();
-        $io->success('Sitio base neutro (identidad, menús, bloques, blog y galería) inicializado correctamente.');
+        $io->success('Sitio base neutro (identidad, menús, bloques, blog, galería y taxonomías) inicializado correctamente.');
 
         return Command::SUCCESS;
     }

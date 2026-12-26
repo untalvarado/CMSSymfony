@@ -17,6 +17,23 @@
                     Explora nuestros álbumes fotográficos con carga optimizada en formato WebP y visor a pantalla completa.
                 </p>
             </div>
+
+            {% if taxonomias is defined and taxonomias|length > 0 %}
+                <div class="mt-6 flex flex-wrap items-center gap-2">
+                    <a href="{{ path('app_galeria') }}" class="rounded-full px-4 py-1.5 text-xs font-bold transition-colors {{ termino_activo is not defined or termino_activo is null ? 'bg-brand-primary text-white' : 'bg-white text-brand-ink/80 border border-brand-ink/15 hover:border-brand-accent' }}">
+                        Todos
+                    </a>
+                    {% for tax in taxonomias %}
+                        {% for term in tax.terminos %}
+                            {% if term.activo %}
+                                <a href="{{ path('app_galeria', { termino: term.slug }) }}" class="rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors {{ termino_activo is defined and termino_activo and termino_activo.id == term.id ? 'bg-brand-primary text-white' : 'bg-white text-brand-ink/80 border border-brand-ink/15 hover:border-brand-accent' }}">
+                                    {{ term.nombre }}
+                                </a>
+                            {% endif %}
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            {% endif %}
         </div>
     </section>
 
@@ -43,6 +60,15 @@
                             <div>
                                 {% if album.fechaEvento %}
                                     <p class="text-xs font-semibold uppercase tracking-wider text-brand-accent">{{ album.fechaEvento|date('d/m/Y') }}</p>
+                                {% endif %}
+                                {% if album.terminos|length > 0 %}
+                                    <div class="mt-2 flex flex-wrap gap-1.5">
+                                        {% for term in album.terminos %}
+                                            {% if term.activo and term.taxonomia and term.taxonomia.activa %}
+                                                <a href="{{ path('app_taxonomia_termino', { taxonomiaSlug: term.taxonomia.slug, terminoSlug: term.slug }) }}" class="rounded-full bg-brand-accent-light px-2.5 py-0.5 text-[11px] font-bold text-brand-primary hover:bg-brand-primary hover:text-white transition-colors">{{ term.nombre }}</a>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
                                 {% endif %}
                                 <h2 class="mt-2 text-2xl font-bold text-brand-ink">
                                     <a href="{{ path('app_galeria_album', { slug: album.slug }) }}" class="hover:text-brand-accent transition-colors">{{ album.titulo }}</a>

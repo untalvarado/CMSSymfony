@@ -78,6 +78,51 @@ class ConfiguracionSitio
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $urlPatreon = null;
 
+    #[ORM\Column(options: ['default' => true])]
+    private bool $moduloBlogActivo = true;
+
+    #[ORM\Column(options: ['default' => true])]
+    private bool $moduloGaleriaActivo = true;
+
+    #[ORM\Column(options: ['default' => true])]
+    private bool $moduloPaginasActivo = true;
+
+    #[ORM\Column(options: ['default' => true])]
+    private bool $moduloContenidosActivo = true;
+
+    #[ORM\Column(options: ['default' => true])]
+    private bool $moduloTaxonomiasActivo = true;
+
+    #[ORM\Column(length: 20, options: ['default' => '#1E3A5F'])]
+    private string $colorPrimario = '#1E3A5F';
+
+    #[ORM\Column(length: 20, options: ['default' => '#0F172A'])]
+    private string $colorPrimarioOscuro = '#0F172A';
+
+    #[ORM\Column(length: 20, options: ['default' => '#2563EB'])]
+    private string $colorAcento = '#2563EB';
+
+    #[ORM\Column(length: 20, options: ['default' => '#F8FAFC'])]
+    private string $colorFondo = '#F8FAFC';
+
+    #[ORM\Column(length: 140, options: ['default' => 'Página no encontrada'])]
+    private string $error404Titulo = 'Página no encontrada';
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $error404Mensaje = 'La ruta que buscas no existe, fue movida o está temporalmente oculta.';
+
+    #[ORM\Column(length: 140, options: ['default' => 'Acceso restringido'])]
+    private string $error403Titulo = 'Acceso restringido';
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $error403Mensaje = 'No tienes permisos suficientes para acceder a esta sección.';
+
+    #[ORM\Column(length: 140, options: ['default' => 'Ocurrió un error inesperado'])]
+    private string $error500Titulo = 'Ocurrió un error inesperado';
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $error500Mensaje = 'Estamos trabajando para restablecer el servicio. Intenta nuevamente en unos minutos.';
+
     #[ORM\Column]
     private \DateTimeImmutable $actualizadoEn;
 
@@ -133,6 +178,36 @@ class ConfiguracionSitio
     public function setUrlYoutube(?string $v): static { $this->urlYoutube = $v !== null && trim($v) !== '' ? trim($v) : null; return $this; }
     public function getUrlPatreon(): ?string { return $this->urlPatreon; }
     public function setUrlPatreon(?string $v): static { $this->urlPatreon = $v !== null && trim($v) !== '' ? trim($v) : null; return $this; }
+    public function isModuloBlogActivo(): bool { return $this->moduloBlogActivo; }
+    public function setModuloBlogActivo(bool $v): static { $this->moduloBlogActivo = $v; return $this; }
+    public function isModuloGaleriaActivo(): bool { return $this->moduloGaleriaActivo; }
+    public function setModuloGaleriaActivo(bool $v): static { $this->moduloGaleriaActivo = $v; return $this; }
+    public function isModuloPaginasActivo(): bool { return $this->moduloPaginasActivo; }
+    public function setModuloPaginasActivo(bool $v): static { $this->moduloPaginasActivo = $v; return $this; }
+    public function isModuloContenidosActivo(): bool { return $this->moduloContenidosActivo; }
+    public function setModuloContenidosActivo(bool $v): static { $this->moduloContenidosActivo = $v; return $this; }
+    public function isModuloTaxonomiasActivo(): bool { return $this->moduloTaxonomiasActivo; }
+    public function setModuloTaxonomiasActivo(bool $v): static { $this->moduloTaxonomiasActivo = $v; return $this; }
+    public function getColorPrimario(): string { return $this->colorPrimario; }
+    public function setColorPrimario(string $v): static { $this->colorPrimario = trim($v) ?: '#1E3A5F'; return $this; }
+    public function getColorPrimarioOscuro(): string { return $this->colorPrimarioOscuro; }
+    public function setColorPrimarioOscuro(string $v): static { $this->colorPrimarioOscuro = trim($v) ?: '#0F172A'; return $this; }
+    public function getColorAcento(): string { return $this->colorAcento; }
+    public function setColorAcento(string $v): static { $this->colorAcento = trim($v) ?: '#2563EB'; return $this; }
+    public function getColorFondo(): string { return $this->colorFondo; }
+    public function setColorFondo(string $v): static { $this->colorFondo = trim($v) ?: '#F8FAFC'; return $this; }
+    public function getError404Titulo(): string { return $this->error404Titulo; }
+    public function setError404Titulo(string $v): static { $this->error404Titulo = trim($v) ?: 'Página no encontrada'; return $this; }
+    public function getError404Mensaje(): string { return $this->error404Mensaje ?: 'La ruta que buscas no existe, fue movida o está temporalmente oculta.'; }
+    public function setError404Mensaje(?string $v): static { $this->error404Mensaje = $v !== null && trim($v) !== '' ? trim($v) : null; return $this; }
+    public function getError403Titulo(): string { return $this->error403Titulo; }
+    public function setError403Titulo(string $v): static { $this->error403Titulo = trim($v) ?: 'Acceso restringido'; return $this; }
+    public function getError403Mensaje(): string { return $this->error403Mensaje ?: 'No tienes permisos suficientes para acceder a esta sección.'; }
+    public function setError403Mensaje(?string $v): static { $this->error403Mensaje = $v !== null && trim($v) !== '' ? trim($v) : null; return $this; }
+    public function getError500Titulo(): string { return $this->error500Titulo; }
+    public function setError500Titulo(string $v): static { $this->error500Titulo = trim($v) ?: 'Ocurrió un error inesperado'; return $this; }
+    public function getError500Mensaje(): string { return $this->error500Mensaje ?: 'Estamos trabajando para restablecer el servicio. Intenta nuevamente en unos minutos.'; }
+    public function setError500Mensaje(?string $v): static { $this->error500Mensaje = $v !== null && trim($v) !== '' ? trim($v) : null; return $this; }
     public function getActualizadoEn(): \DateTimeImmutable { return $this->actualizadoEn; }
     public function setActualizadoEn(\DateTimeImmutable $v): static { $this->actualizadoEn = $v; return $this; }
     public function __toString(): string { return $this->nombreSitio; }

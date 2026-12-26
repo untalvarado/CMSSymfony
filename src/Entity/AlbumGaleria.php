@@ -61,10 +61,18 @@ class AlbumGaleria
     #[ORM\OrderBy(['orden' => 'ASC', 'id' => 'ASC'])]
     private Collection $fotos;
 
+    /**
+     * @var Collection<int, TerminoTaxonomia>
+     */
+    #[ORM\ManyToMany(targetEntity: TerminoTaxonomia::class)]
+    #[ORM\JoinTable(name: 'albumes_galeria_terminos')]
+    private Collection $terminos;
+
     public function __construct()
     {
         $this->creadoEn = new \DateTimeImmutable();
         $this->fotos = new ArrayCollection();
+        $this->terminos = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -265,6 +273,30 @@ class AlbumGaleria
     public function getSeoDescription(): string
     {
         return $this->metaDescripcion ?: ($this->descripcion ?: $this->titulo);
+    }
+
+    /**
+     * @return Collection<int, TerminoTaxonomia>
+     */
+    public function getTerminos(): Collection
+    {
+        return $this->terminos;
+    }
+
+    public function addTermino(TerminoTaxonomia $termino): static
+    {
+        if (!$this->terminos->contains($termino)) {
+            $this->terminos->add($termino);
+        }
+
+        return $this;
+    }
+
+    public function removeTermino(TerminoTaxonomia $termino): static
+    {
+        $this->terminos->removeElement($termino);
+
+        return $this;
     }
 
     public function __toString(): string

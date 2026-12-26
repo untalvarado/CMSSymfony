@@ -68,6 +68,10 @@ class ArticuloBlogCrudController extends AbstractCrudController
             ->setRequired(false)
             ->hideOnIndex();
         yield AssociationField::new('categoria', 'Categoría');
+        yield AssociationField::new('terminos', 'Taxonomías / Etiquetas')
+            ->setFormTypeOption('by_reference', false)
+            ->setRequired(false)
+            ->hideOnIndex();
         yield TextField::new('autorNombre', 'Autor')
             ->setHelp('Por defecto: Equipo Editorial.');
         yield DateTimeField::new('publicadoEn', 'Fecha de publicación');

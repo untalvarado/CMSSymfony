@@ -2,14 +2,8 @@
 
 namespace App\Controller\Admin;
 
-use App\Repository\AlbumGaleriaRepository;
-use App\Repository\ArticuloBlogRepository;
-use App\Repository\BloqueContenidoRepository;
+use App\Module\ModuloRegistry;
 use App\Repository\ConfiguracionSitioRepository;
-use App\Repository\ElementoMenuRepository;
-use App\Repository\FotoGaleriaRepository;
-use App\Repository\PaginaRepository;
-use App\Repository\UserRepository;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
@@ -21,36 +15,26 @@ use Symfony\Component\HttpFoundation\Response;
 class DashboardController extends AbstractDashboardController
 {
     public function __construct(
-        private readonly UserRepository $userRepository,
         private readonly ConfiguracionSitioRepository $configuracionRepository,
-        private readonly ElementoMenuRepository $menuRepository,
-        private readonly BloqueContenidoRepository $bloqueRepository,
-        private readonly ArticuloBlogRepository $articuloRepository,
-        private readonly AlbumGaleriaRepository $albumRepository,
-        private readonly FotoGaleriaRepository $fotoRepository,
-        private readonly PaginaRepository $paginaRepository,
+        private readonly ModuloRegistry $moduloRegistry,
     ) {
     }
 
     public function index(): Response
     {
+        $config = $this->configuracionRepository->obtenerActual();
+
         return $this->render('admin/dashboard.html.twig', [
-            'total_usuarios' => $this->userRepository->count([]),
-            'total_menu' => $this->menuRepository->count([]),
-            'total_bloques' => $this->bloqueRepository->count([]),
-            'total_paginas' => $this->paginaRepository->count([]),
-            'paginas_visibles' => $this->paginaRepository->count(['publicada' => true]),
-            'total_articulos' => $this->articuloRepository->count([]),
-            'total_albumes' => $this->albumRepository->count([]),
-            'total_fotos' => $this->fotoRepository->count([]),
+            'cards' => $this->moduloRegistry->getDashboardCards($config),
         ]);
     }
 
     public function configureDashboard(): Dashboard
     {
         $config = $this->configuracionRepository->obtenerActual();
+        $version = $config->getActualizadoEn()->getTimestamp();
         $logoUrl = '/' . ltrim($config->getLogoHeaderPublicPath(), '/');
-        $faviconUrl = '/' . ltrim($config->getFaviconAdminPublicPath(), '/');
+        $faviconUrl = '/' . ltrim($config->getFaviconAdminPublicPath(), '/') . '?v=' . $version;
 
         return Dashboard::new()
             ->setTitle(sprintf(
@@ -71,35 +55,19 @@ class DashboardController extends AbstractDashboardController
 
     public function configureMenuItems(): iterable
     {
+        $config = $this->configuracionRepository->obtenerActual();
+
         yield MenuItem::linkToDashboard('Panel Principal', 'fa fa-home');
 
-        yield MenuItem::section('Galería')->setPermission('ROLE_COLABORADOR');
-        yield MenuItem::linkTo(AlbumGaleriaCrudController::class, 'Álbumes de Galería', 'fa fa-folder-open')
-            ->setPermission('ROLE_COLABORADOR');
-        yield MenuItem::linkTo(FotoGaleriaCrudController::class, 'Fotografías', 'fa fa-images')
-            ->setPermission('ROLE_COLABORADOR');
-
-        yield MenuItem::section('Editorial y Contenidos')->setPermission('ROLE_EDITOR');
-        yield MenuItem::linkTo(PaginaCrudController::class, 'Páginas Personalizadas', 'fa fa-file-lines')
-            ->setPermission('ROLE_EDITOR');
-        yield MenuItem::linkTo(ArticuloBlogCrudController::class, 'Artículos del Blog', 'fa fa-pen-nib')
-            ->setPermission('ROLE_EDITOR');
-        yield MenuItem::linkTo(CategoriaBlogCrudController::class, 'Categorías del Blog', 'fa fa-tags')
-            ->setPermission('ROLE_EDITOR');
-        yield MenuItem::linkTo(BloqueContenidoCrudController::class, 'Bloques de Contenido', 'fa fa-cubes')
-            ->setPermission('ROLE_EDITOR');
-
-        yield MenuItem::section('Configuración y Sistema')->setPermission('ROLE_ADMIN');
-        yield MenuItem::linkTo(ConfiguracionSitioCrudController::class, 'Identidad y Redes', 'fa fa-palette')
-            ->setPermission('ROLE_ADMIN');
-        yield MenuItem::linkTo(ElementoMenuCrudController::class, 'Menú y Footer', 'fa fa-bars')
-            ->setPermission('ROLE_ADMIN');
-        yield MenuItem::linkTo(UserCrudController::class, 'Usuarios y Roles', 'fa fa-users')
-            ->setPermission('ROLE_ADMIN');
+        yield from $this->moduloRegistry->getMenuItems($config);
 
         yield MenuItem::section('Sitio Público');
         yield MenuItem::linkToRoute('Ver Portada', 'fa fa-globe', 'app_home');
-        yield MenuItem::linkToRoute('Ver Blog', 'fa fa-book-open', 'app_blog');
-        yield MenuItem::linkToRoute('Ver Galería', 'fa fa-images', 'app_galeria');
+        if ($config->isModuloBlogActivo()) {
+            yield MenuItem::linkToRoute('Ver Blog', 'fa fa-book-open', 'app_blog');
+        }
+        if ($config->isModuloGaleriaActivo()) {
+            yield MenuItem::linkToRoute('Ver Galería', 'fa fa-images', 'app_galeria');
+        }
     }
 }

@@ -39,7 +39,15 @@ class SitioExtension extends AbstractExtension
 
     public function getConfig(): ConfiguracionSitio
     {
-        return $this->configCache ??= $this->configRepository->obtenerActual();
+        if ($this->configCache === null) {
+            try {
+                $this->configCache = $this->configRepository->obtenerActual();
+            } catch (\Throwable) {
+                $this->configCache = new ConfiguracionSitio();
+            }
+        }
+
+        return $this->configCache;
     }
 
     /**
@@ -48,15 +56,35 @@ class SitioExtension extends AbstractExtension
     public function getMenu(string $ubicacion): array
     {
         if (!isset($this->menuCache[$ubicacion])) {
-            $elementos = $this->menuRepository->findActivosPorUbicacion($ubicacion);
-            $this->menuCache[$ubicacion] = array_values(array_filter(
-                $elementos,
-                static function (ElementoMenu $item): bool {
-                    $pagina = $item->getPaginaPersonalizada();
+            try {
+                $config = $this->getConfig();
+                $elementos = $this->menuRepository->findActivosPorUbicacion($ubicacion);
+                $this->menuCache[$ubicacion] = array_values(array_filter(
+                    $elementos,
+                    static function (ElementoMenu $item) use ($config): bool {
+                        if ($item->getRutaInterna() === 'app_blog' && !$config->isModuloBlogActivo()) {
+                            return false;
+                        }
+                        if ($item->getRutaInterna() === 'app_galeria' && !$config->isModuloGaleriaActivo()) {
+                            return false;
+                        }
 
-                    return $pagina === null || $pagina->isPublicada();
-                }
-            ));
+                        $pagina = $item->getPaginaPersonalizada();
+                        if ($pagina !== null && (!$config->isModuloPaginasActivo() || !$pagina->isPublicada())) {
+                            return false;
+                        }
+
+                        $tipo = $item->getTipoContenido();
+                        if ($tipo !== null && (!$config->isModuloContenidosActivo() || !$tipo->isActivo())) {
+                            return false;
+                        }
+
+                        return true;
+                    }
+                ));
+            } catch (\Throwable) {
+                $this->menuCache[$ubicacion] = [];
+            }
         }
 
         return $this->menuCache[$ubicacion];
@@ -66,6 +94,16 @@ class SitioExtension extends AbstractExtension
     {
         if ($elemento->getUrlExterna() !== null && $elemento->getUrlExterna() !== '') {
             return $elemento->getUrlExterna();
+        }
+
+        if ($elemento->getTipoContenido() !== null) {
+            try {
+                return $this->urlGenerator->generate('app_pagina_dinamica', [
+                    'slug' => $elemento->getTipoContenido()->getSlug(),
+                ]);
+            } catch (\Throwable) {
+                return '#';
+            }
         }
 
         if ($elemento->getPaginaPersonalizada() !== null) {

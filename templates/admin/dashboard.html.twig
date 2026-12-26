@@ -6,68 +6,18 @@
 
 {% block main %}
     <div class="row g-4 mb-4">
-        <div class="col-md-4 col-xl-2">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <span class="badge bg-success-subtle text-success mb-2">Galería</span>
-                    <h5 class="card-title fw-bold">{{ total_fotos }} Fotos</h5>
-                    <p class="card-text text-muted small mb-0">En {{ total_albumes }} álbum(es).</p>
-                </div>
-            </div>
-        </div>
-
-        {% if is_granted('ROLE_EDITOR') %}
-            <div class="col-md-4 col-xl-2">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-body">
-                        <span class="badge bg-primary-subtle text-primary mb-2">Páginas</span>
-                        <h5 class="card-title fw-bold">{{ total_paginas }} Página(s)</h5>
-                        <p class="card-text text-muted small mb-0">{{ paginas_visibles }} visible(s) al público.</p>
+        {% for card in cards %}
+            {% if is_granted(card.permiso) %}
+                <div class="col-md-4 col-xl-3">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <span class="badge {{ card.badgeClass }} mb-2">{{ card.badge }}</span>
+                            <h5 class="card-title fw-bold">{{ card.titulo }}</h5>
+                            <p class="card-text text-muted small mb-0">{{ card.descripcion }}</p>
+                        </div>
                     </div>
                 </div>
-            </div>
-
-            <div class="col-md-4 col-xl-2">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-body">
-                        <span class="badge bg-warning text-dark mb-2">Blog</span>
-                        <h5 class="card-title fw-bold">{{ total_articulos }} Artículos</h5>
-                        <p class="card-text text-muted small mb-0">Publicaciones activas.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-4 col-xl-2">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-body">
-                        <span class="badge bg-info text-dark mb-2">Bloques</span>
-                        <h5 class="card-title fw-bold">{{ total_bloques }} Bloques</h5>
-                        <p class="card-text text-muted small mb-0">Editables por página.</p>
-                    </div>
-                </div>
-            </div>
-        {% endif %}
-
-        {% if is_granted('ROLE_ADMIN') %}
-            <div class="col-md-4 col-xl-2">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-body">
-                        <span class="badge bg-primary mb-2">Navegación</span>
-                        <h5 class="card-title fw-bold">{{ total_menu }} Enlaces</h5>
-                        <p class="card-text text-muted small mb-0">Header y Footer.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-4 col-xl-2">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-body">
-                        <span class="badge bg-secondary mb-2">Seguridad</span>
-                        <h5 class="card-title fw-bold">{{ total_usuarios }} Usuario(s)</h5>
-                        <p class="card-text text-muted small mb-0">Admin, Editor y Colaborador.</p>
-                    </div>
-                </div>
-            </div>
-        {% endif %}
+            {% endif %}
+        {% endfor %}
     </div>
 {% endblock %}

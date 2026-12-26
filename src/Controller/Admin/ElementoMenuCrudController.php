@@ -59,6 +59,9 @@ class ElementoMenuCrudController extends AbstractCrudController
         yield AssociationField::new('paginaPersonalizada', 'Página personalizada')
             ->setRequired(false)
             ->setHelp('Enlaza directamente a una página creada desde "Páginas Personalizadas".');
+        yield AssociationField::new('tipoContenido', 'Tipo de contenido')
+            ->setRequired(false)
+            ->setHelp('Enlaza a un tipo de contenido personalizado (ej. /proyectos, /eventos).');
         yield TextField::new('urlExterna', 'URL externa / personalizada')
             ->setRequired(false)
             ->setHelp('Si se llena, tiene prioridad sobre la página interna (ej. https://patreon.com/... o /mapa).');

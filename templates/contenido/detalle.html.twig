@@ -1,0 +1,117 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ entrada.seoTitle }} · {{ tipo.nombre }}{% endblock %}
+
+{% block meta_description %}{{ entrada.seoDescription }}{% endblock %}
+
+{% block og_title %}{{ entrada.seoTitle }}{% endblock %}
+
+{% block meta_robots %}{{ entrada.publicado ? 'index, follow' : 'noindex, nofollow' }}{% endblock %}
+
+{% block og_image %}{{ entrada.imagenPublicPath|default('images/brand/og-share.svg') }}{% endblock %}
+
+{% block structured_data %}
+    {{ parent() }}
+    <script type="application/ld+json">
+        {{ {
+            '@context': 'https://schema.org',
+            '@type': tipo.schemaTipo,
+            'name': entrada.titulo,
+            'headline': entrada.titulo,
+            'description': entrada.seoDescription,
+            'url': app.request.schemeAndHttpHost ~ app.request.pathInfo,
+            'datePublished': (entrada.fechaReferencia ?? entrada.creadoEn)|date('c'),
+            'dateModified': entrada.actualizadoEn|date('c')
+        }|json_encode(constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_UNESCAPED_UNICODE'))|raw }}
+    </script>
+{% endblock %}
+
+{% block body %}
+    {% if not entrada.publicado %}
+        <div class="border-b border-amber-300 bg-amber-50 text-amber-900">
+            <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-sm sm:px-6 lg:px-8">
+                <p class="font-medium">
+                    <strong>Entrada oculta (vista previa):</strong> solo visible para editores.
+                </p>
+                <a href="{{ path('admin_entrada_contenido_edit', { entityId: entrada.id }) }}" class="shrink-0 font-semibold underline hover:text-amber-700">
+                    Editar en Admin
+                </a>
+            </div>
+        </div>
+    {% endif %}
+
+    <section class="border-b border-brand-ink/10 bg-patron-sutil">
+        <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
+            <a href="{{ path('app_pagina_dinamica', { slug: tipo.slug }) }}" class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-accent hover:underline">
+                &larr; Volver a {{ tipo.nombre }}
+            </a>
+
+            <div class="mt-4 flex flex-wrap items-center gap-2 text-xs">
+                {% if tipo.usaFecha and entrada.fechaReferencia %}
+                    <span class="rounded-full bg-white px-3 py-1 font-semibold text-brand-muted border border-brand-ink/10">
+                        {{ entrada.fechaReferencia|date('d/m/Y') }}
+                    </span>
+                {% endif %}
+                {% for term in entrada.terminos %}
+                    {% if term.activo and term.taxonomia and term.taxonomia.activa %}
+                        <a href="{{ path('app_taxonomia_termino', { taxonomiaSlug: term.taxonomia.slug, terminoSlug: term.slug }) }}" class="rounded-full bg-brand-accent-light px-3 py-1 font-bold text-brand-primary hover:bg-brand-primary hover:text-white transition-colors">
+                            {{ term.nombre }}
+                        </a>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            <h1 class="mt-4 text-3xl font-extrabold text-brand-ink sm:text-5xl">{{ entrada.titulo }}</h1>
+
+            {% if entrada.extracto %}
+                <p class="mt-4 max-w-3xl text-lg leading-relaxed text-brand-muted">{{ entrada.extracto }}</p>
+            {% endif %}
+
+            {% if tipo.usaEnlaceExterno and entrada.enlaceExternoUrl %}
+                <div class="mt-6">
+                    <a href="{{ entrada.enlaceExternoUrl }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-full bg-brand-accent px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-brand-primary transition-colors">
+                        {{ entrada.enlaceExternoTexto|default('Abrir recurso externo') }} &#8599;
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8 space-y-8">
+        {% if tipo.usaPortada and entrada.imagenPublicPath %}
+            <div class="overflow-hidden rounded-3xl border border-brand-ink/10 bg-white shadow-sm">
+                <img src="{{ asset(entrada.imagenPublicPath) }}" alt="{{ entrada.titulo }}" class="w-full max-h-[520px] object-cover">
+            </div>
+        {% endif %}
+
+        {% set atributos = tipo.usaAtributosExtra ? entrada.atributosEstructurados : [] %}
+        {% if atributos|length > 0 %}
+            <dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {% for attr in atributos %}
+                    <div class="rounded-2xl border border-brand-ink/10 bg-white p-5 shadow-xs">
+                        <dt class="text-xs font-bold uppercase tracking-wider text-brand-muted">{{ attr.clave }}</dt>
+                        <dd class="mt-1.5 text-base font-bold text-brand-ink">{{ attr.valor }}</dd>
+                    </div>
+                {% endfor %}
+            </dl>
+        {% endif %}
+
+        {% set puntos = tipo.usaResumenGeo ? entrada.puntosClaveLista : [] %}
+        {% if puntos|length > 0 %}
+            <aside class="rounded-3xl border border-brand-accent/20 bg-brand-accent-light/40 p-6 sm:p-8">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-brand-primary">En resumen</h2>
+                <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-brand-ink">
+                    {% for punto in puntos %}
+                        <li>{{ punto }}</li>
+                    {% endfor %}
+                </ul>
+            </aside>
+        {% endif %}
+
+        {% if entrada.contenido %}
+            <div class="rounded-3xl border border-brand-ink/10 bg-white p-7 sm:p-10 shadow-xs space-y-5 text-base leading-relaxed text-brand-ink/85 [&_h2]:text-2xl [&_h2]:font-bold [&_h3]:text-xl [&_h3]:font-bold [&_a]:text-brand-accent [&_a]:underline [&_ul]:list-disc [&_ul]:pl-6">
+                {{ entrada.contenido|raw }}
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

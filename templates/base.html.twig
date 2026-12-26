@@ -30,8 +30,9 @@
         <meta name="twitter:description" content="{{ meta_desc|trim }}">
         <meta name="twitter:image" content="{{ og_image_abs }}">
 
-        <link rel="icon" href="{{ asset(sitio.faviconPublicPath) }}">
-        <link rel="apple-touch-icon" href="{{ asset(sitio.faviconPublicPath) }}">
+        {% set favicon_v = sitio.actualizadoEn|date('U') %}
+        <link rel="icon" href="{{ asset(sitio.faviconPublicPath) }}?v={{ favicon_v }}">
+        <link rel="apple-touch-icon" href="{{ asset(sitio.faviconPublicPath) }}?v={{ favicon_v }}">
         <link rel="alternate" type="text/markdown" title="Resumen estructurado para IA (llms.txt)" href="{{ url('app_llms_txt') }}">
 
         {% block structured_data %}
@@ -76,6 +77,14 @@
 
         {% block stylesheets %}
             <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+            <style>
+                :root {
+                    --color-brand-primary: {{ sitio.colorPrimario }};
+                    --color-brand-primary-dark: {{ sitio.colorPrimarioOscuro }};
+                    --color-brand-accent: {{ sitio.colorAcento }};
+                    --color-brand-canvas: {{ sitio.colorFondo }};
+                }
+            </style>
         {% endblock %}
 
         {% block javascripts %}
@@ -103,7 +112,8 @@
                 <nav aria-label="Navegación principal" class="hidden items-center gap-1 lg:flex">
                     {% for item in menu_header %}
                         {% set activo = (item.rutaInterna is not null and ruta_actual == item.rutaInterna)
-                            or (item.paginaPersonalizada is not null and ruta_actual == 'app_pagina_dinamica' and slug_actual == item.paginaPersonalizada.slug) %}
+                            or (item.paginaPersonalizada is not null and ruta_actual == 'app_pagina_dinamica' and slug_actual == item.paginaPersonalizada.slug)
+                            or (item.tipoContenido is not null and ruta_actual == 'app_pagina_dinamica' and (slug_actual == item.tipoContenido.slug or (slug_actual is not null and slug_actual starts with item.tipoContenido.slug ~ '/'))) %}
                         <a
                             href="{{ sitio_menu_url(item) }}"
                             {% if item.abrirNuevaPestana %}target="_blank" rel="noopener noreferrer"{% endif %}
@@ -145,7 +155,8 @@
                 <div class="flex flex-col gap-1.5">
                     {% for item in menu_header %}
                         {% set activo = (item.rutaInterna is not null and ruta_actual == item.rutaInterna)
-                            or (item.paginaPersonalizada is not null and ruta_actual == 'app_pagina_dinamica' and slug_actual == item.paginaPersonalizada.slug) %}
+                            or (item.paginaPersonalizada is not null and ruta_actual == 'app_pagina_dinamica' and slug_actual == item.paginaPersonalizada.slug)
+                            or (item.tipoContenido is not null and ruta_actual == 'app_pagina_dinamica' and (slug_actual == item.tipoContenido.slug or (slug_actual is not null and slug_actual starts with item.tipoContenido.slug ~ '/'))) %}
                         <a
                             href="{{ sitio_menu_url(item) }}"
                             {% if item.abrirNuevaPestana %}target="_blank" rel="noopener noreferrer"{% endif %}

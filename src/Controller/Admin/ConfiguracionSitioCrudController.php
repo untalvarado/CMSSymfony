@@ -9,6 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\ColorField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\FormField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
@@ -58,15 +59,16 @@ class ConfiguracionSitioCrudController extends AbstractCrudController
             ->setUploadDir('public/uploads/identidad')
             ->setUploadedFileNamePattern('logo-header-[timestamp].[extension]')
             ->setRequired(false)
-            ->setHelp('Por defecto usa logo_header.png. Puedes subir PNG/SVG/WebP transparente.');
+            ->setHelp('Por defecto usa logo-header.svg. Puedes subir PNG/SVG/WebP transparente.');
         yield IntegerField::new('alturaLogoHeader', 'Altura Logo Header (px)')
-            ->setHelp('Recomendado entre 48 y 72 px para buena legibilidad (por defecto: 56).');
+            ->setHelp('Recomendado entre 36 y 72 px para buena legibilidad (por defecto: 44).')
+            ->hideOnIndex();
         yield ImageField::new('logoFooter', 'Logo del Footer')
             ->setBasePath('uploads/identidad')
             ->setUploadDir('public/uploads/identidad')
             ->setUploadedFileNamePattern('logo-footer-[timestamp].[extension]')
             ->setRequired(false)
-            ->setHelp('Recomendado en versión blanca/clara para contraste sobre fondo verde oscuro.')
+            ->setHelp('Recomendado en versión blanca/clara para contraste sobre el fondo oscuro del footer.')
             ->hideOnIndex();
         yield IntegerField::new('alturaLogoFooter', 'Altura Logo Footer (px)')
             ->hideOnIndex();
@@ -119,6 +121,30 @@ class ConfiguracionSitioCrudController extends AbstractCrudController
         yield TextField::new('urlPatreon', 'Patreon (opcional)')
             ->setRequired(false)
             ->hideOnIndex();
+
+        yield FormField::addFieldset('Módulos Activos del CMS')
+            ->setHelp('Activa o desactiva módulos completos. Al desactivar uno, se oculta del panel admin, menú público, sitemap y devuelve 404 en sus rutas.');
+        yield BooleanField::new('moduloBlogActivo', 'Módulo Blog')->hideOnIndex();
+        yield BooleanField::new('moduloGaleriaActivo', 'Módulo Galería')->hideOnIndex();
+        yield BooleanField::new('moduloPaginasActivo', 'Módulo Páginas y Bloques')->hideOnIndex();
+        yield BooleanField::new('moduloContenidosActivo', 'Módulo Tipos de Contenido')->hideOnIndex();
+        yield BooleanField::new('moduloTaxonomiasActivo', 'Módulo Taxonomías')->hideOnIndex();
+
+        yield FormField::addFieldset('Apariencia y Colores de Marca')
+            ->setHelp('Sobrescribe los colores del tema automáticamente mediante variables CSS sin recompilar estilos.');
+        yield ColorField::new('colorPrimario', 'Color primario')->hideOnIndex();
+        yield ColorField::new('colorPrimarioOscuro', 'Color primario oscuro (footer/banners)')->hideOnIndex();
+        yield ColorField::new('colorAcento', 'Color acento (botones y enlaces)')->hideOnIndex();
+        yield ColorField::new('colorFondo', 'Color de fondo base')->hideOnIndex();
+
+        yield FormField::addFieldset('Páginas de Error Personalizadas (404, 403, 500)')
+            ->setHelp('Personaliza los textos mostrados en errores del sitio. Puedes previsualizarlos en desarrollo en /_error/404, /_error/403 y /_error/500.');
+        yield TextField::new('error404Titulo', 'Título Error 404 (No encontrado)')->hideOnIndex();
+        yield TextareaField::new('error404Mensaje', 'Mensaje Error 404')->setRequired(false)->hideOnIndex();
+        yield TextField::new('error403Titulo', 'Título Error 403 (Acceso denegado)')->hideOnIndex();
+        yield TextareaField::new('error403Mensaje', 'Mensaje Error 403')->setRequired(false)->hideOnIndex();
+        yield TextField::new('error500Titulo', 'Título Error 500 (Error del servidor)')->hideOnIndex();
+        yield TextareaField::new('error500Mensaje', 'Mensaje Error 500')->setRequired(false)->hideOnIndex();
     }
 
     public function updateEntity(EntityManagerInterface $entityManager, $entityInstance): void

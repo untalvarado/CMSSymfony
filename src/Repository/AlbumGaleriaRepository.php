@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\AlbumGaleria;
+use App\Entity\TerminoTaxonomia;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -19,17 +20,25 @@ class AlbumGaleriaRepository extends ServiceEntityRepository
     /**
      * @return list<AlbumGaleria>
      */
-    public function findPublicadosConFotos(): array
+    public function findPublicadosConFotos(?TerminoTaxonomia $termino = null): array
     {
-        return $this->createQueryBuilder('a')
+        $qb = $this->createQueryBuilder('a')
             ->leftJoin('a.fotos', 'f')
             ->addSelect('f')
+            ->leftJoin('a.terminos', 't')
+            ->addSelect('t')
             ->andWhere('a.publicado = :pub')
             ->setParameter('pub', true)
             ->orderBy('a.orden', 'ASC')
             ->addOrderBy('a.fechaEvento', 'DESC')
-            ->addOrderBy('a.id', 'DESC')
-            ->getQuery()
-            ->getResult();
+            ->addOrderBy('a.id', 'DESC');
+
+        if ($termino !== null) {
+            $qb->innerJoin('a.terminos', 'tf')
+                ->andWhere('tf = :termino')
+                ->setParameter('termino', $termino);
+        }
+
+        return $qb->getQuery()->getResult();
     }
 }

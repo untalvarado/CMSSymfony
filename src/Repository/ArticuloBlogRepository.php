@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\ArticuloBlog;
 use App\Entity\CategoriaBlog;
+use App\Entity\TerminoTaxonomia;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -20,11 +21,13 @@ class ArticuloBlogRepository extends ServiceEntityRepository
     /**
      * @return list<ArticuloBlog>
      */
-    public function findPublicados(?CategoriaBlog $categoria = null, ?string $busqueda = null): array
+    public function findPublicados(?CategoriaBlog $categoria = null, ?string $busqueda = null, ?TerminoTaxonomia $termino = null): array
     {
         $qb = $this->createQueryBuilder('a')
             ->leftJoin('a.categoria', 'c')
             ->addSelect('c')
+            ->leftJoin('a.terminos', 't')
+            ->addSelect('t')
             ->andWhere('a.publicado = :pub')
             ->setParameter('pub', true)
             ->orderBy('a.destacado', 'DESC')
@@ -34,12 +37,26 @@ class ArticuloBlogRepository extends ServiceEntityRepository
             $qb->andWhere('a.categoria = :cat')->setParameter('cat', $categoria);
         }
 
+        if ($termino !== null) {
+            $qb->innerJoin('a.terminos', 'tf')
+                ->andWhere('tf = :termino')
+                ->setParameter('termino', $termino);
+        }
+
         if ($busqueda !== null && trim($busqueda) !== '') {
             $qb->andWhere('LOWER(a.titulo) LIKE :q OR LOWER(a.extracto) LIKE :q')
                 ->setParameter('q', '%' . mb_strtolower(trim($busqueda)) . '%');
         }
 
         return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * @return list<ArticuloBlog>
+     */
+    public function findPublicadosPorTermino(TerminoTaxonomia $termino): array
+    {
+        return $this->findPublicados(null, null, $termino);
     }
 
     /**
